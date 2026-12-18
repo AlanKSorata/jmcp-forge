@@ -9,7 +9,7 @@ import picocli.CommandLine.Command;
 @Command(
         name = "jmcpforge",
         mixinStandardHelpOptions = true,
-        version = "jmcpforge 0.1.0",
+        versionProvider = ForgeVersionProvider.class,
         description = "Java MCP server 脚手架：生成开箱即用、可通过协议冒烟验证的 MCP server 项目。",
         subcommands = {NewCommand.class, VerifyCommand.class, UpgradeCommand.class}
 )

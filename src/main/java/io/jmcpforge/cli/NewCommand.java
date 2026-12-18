@@ -49,7 +49,7 @@ public class NewCommand implements Callable<Integer> {
 
     static final String DEFAULT_JAVA_VERSION = "17";
     static final String DEFAULT_GENERATED_VERSION = "0.0.1-SNAPSHOT";
-    static final String JMCPFORGE_VERSION = "0.2.0";
+    static final String JMCPFORGE_VERSION = "0.2.1";
 
     private static final ObjectMapper METADATA_MAPPER = new ObjectMapper();
 

@@ -2,6 +2,15 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-18
+
+### Fixed
+
+- `--version` now reads the real jar version from `META-INF/maven` (pom.properties) via a
+  picocli VersionProvider — the previously hardcoded string drifted from the pom version.
+- `install.sh` resolves the latest tag via the `releases/latest` redirect instead of the
+  unauthenticated GitHub API (API rate limiting produced an empty tag and a 404 download).
+
 ## [0.2.0] - 2026-12-18
 
 ### Added

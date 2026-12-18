@@ -15,7 +15,9 @@ command -v java >/dev/null 2>/dev/null || {
 }
 
 if [ "$VERSION" = "latest" ]; then
-  TAG=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | grep -oP '"tag_name":\s*"\K[^"]+')
+  # 免认证解析 latest 标签（GitHub API 未认证限流会导致 TAG 为空 → 下载 404）
+  FINAL_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest")
+  TAG=$(echo "$FINAL_URL" | grep -oP 'tag/\K[^/]+$')
   URL="https://github.com/$REPO/releases/download/$TAG/jmcp-forge-cli-${TAG#v}.jar"
 else
   TAG="${VERSION#v}"
