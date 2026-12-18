@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a problem with jmcp-forge (scaffold, generated project, or verification)
+labels: [bug]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - jmcpforge new (generator)
+        - jmcpforge verify (acceptance)
+        - jmcpforge upgrade (upgrade)
+        - generated project (spring-ai-stdio)
+        - generated project (spring-ai-http)
+        - generated project (java-sdk-stdio)
+        - install script
+        - other
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - Linux
+        - macOS
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: jdk
+    attributes:
+      label: JDK version
+      placeholder: e.g. 17.0.18 Temurin (sdkman)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. jmcpforge new ...
+        2. jmcpforge verify ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output
+      render: shell

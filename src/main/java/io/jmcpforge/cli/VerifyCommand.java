@@ -71,6 +71,9 @@ public class VerifyCommand implements Callable<Integer> {
             return 1;
         }
         String transport = readTransport(dir);
+        if (!checkRuntimeMatchesMetadata(dir)) {
+            return 1;
+        }
         if (conformance && !"http".equals(transport)) {
             System.out.println("[提示] 官方 conformance 套件只覆盖 HTTP 传输，本次（" + transport + "）将跳过该步骤。");
         }
@@ -200,6 +203,27 @@ public class VerifyCommand implements Callable<Integer> {
         return s.length() > 120 ? s.substring(0, 120) + "…" : s;
     }
 
+    /** 生成物目标 JDK 高于本机时提前失败（mvn 编译报错信息不友好）；元数据缺失/异常时放行 */
+    private boolean checkRuntimeMatchesMetadata(Path dir) {
+        Path meta = dir.resolve(".jmcpforge").resolve("metadata.json");
+        if (!Files.exists(meta)) {
+            return true;
+        }
+        try {
+            int target = MAPPER.readTree(meta.toFile()).path("javaVersion").asInt(17);
+            if (Runtime.version().feature() < target) {
+                System.err.println("[错误] 生成物目标 Java " + target
+                        + "，本机 " + System.getProperty("java.version") + " 无法构建。");
+                System.err.println("       提示：sdk install java " + target + ".0.x-tem && sdk default java "
+                        + target + ".0.x-tem");
+                return false;
+            }
+        } catch (IOException e) {
+            System.err.println("[提示] metadata.json 读取失败（" + e.getMessage() + "），跳过 JDK 预检。");
+        }
+        return true;
+    }
+
     private String readTransport(Path dir) {
         Path meta = dir.resolve(".jmcpforge").resolve("metadata.json");
         if (!Files.exists(meta)) {
@@ -218,7 +242,10 @@ public class VerifyCommand implements Callable<Integer> {
         Report report;
         Process server = null;
         try {
-            server = new ProcessBuilder("java", "-jar", jar.toString())
+            // ✱K1：显式统一字符集（Windows 默认 GBK 会破坏中文回显断言）
+            server = new ProcessBuilder("java", "-Dfile.encoding=UTF-8",
+                    "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
+                    "-jar", jar.toString())
                     .redirectErrorStream(false)
                     .start();
             report = new StdioHarness().run(
@@ -255,7 +282,9 @@ public class VerifyCommand implements Callable<Integer> {
 
         Process server = null;
         try {
-            server = new ProcessBuilder("java", "-jar", jar.toString(), "--server.port=" + String.valueOf(port))
+            server = new ProcessBuilder("java", "-Dfile.encoding=UTF-8",
+                    "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
+                    "-jar", jar.toString(), "--server.port=" + String.valueOf(port))
                     .redirectErrorStream(false)
                     .start();
             drainStderr(server);

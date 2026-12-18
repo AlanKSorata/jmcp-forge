@@ -1,28 +1,33 @@
 # Changelog
 
-格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - 2026-12-18
-
-首个公开版本。核心主张：**生成即验证**——一条命令生成 MCP server，三条命令证明它能用。
+## [0.2.0] - 2026-12-18
 
 ### Added
 
-- **三套模板**：
-  - `spring-ai-stdio`（默认）：Spring Boot 3.5.16 + Spring AI 2.1.1，stdio 传输
-  - `spring-ai-http`：Spring Boot 4.2.1 + Spring AI 2.1.1 webmvc，Streamable HTTP + 内置 DNS-rebinding 防护（LocalhostGuardFilter）
-  - `java-sdk-stdio`：纯官方 MCP Java SDK 2.2.1（无 Spring），shade 单 jar
-- **`jmcpforge new`**：`--transport stdio|http`、`--template` 直选、`--dry-run` 预览、结构化错误提示
-- **`jmcpforge verify`**：三验收层
-  - 协议冒烟：initialize → tools/list → tools/call（确定性断言 + 中文回显）
-  - stdio 专属：stdout 纯净度断言
-  - http 专属：官方 `@modelcontextprotocol/conformance` 套件接入 + 能力面基线（`conformance/expected-failures.yml`）
-  - 真实客户端：`--clients claude`（claude headless，stdio/http 双传输，`--claude-model` 透传网关模型名）
-- **`jmcpforge upgrade`**：模板演进后的项目升级，三态分类（未变更/新增/用户已修改），默认保留用户版 + `--take-template` 显式覆盖，报告落盘
-- 生成物元数据 `.jmcpforge/metadata.json`（验收路由与升级基础）
-- TTFC 实测：依赖缓存后 7 秒（目标 ≤5 分钟）
+- `--jdk 17|21` option for `jmcpforge new` (runtime JDK must match or exceed the target)
+- Cross-platform CI matrix: ubuntu/macos/windows × JDK 17/21, plus a platform E2E subset (stdio) to catch OS-specific issues
+- Windows-safe JVM charset flags on all harness-spawned processes (`-Dfile.encoding=UTF-8`, `-Dstdout.encoding=UTF-8`)
+- Community health files: CONTRIBUTING, SECURITY, issue templates, PR template; GitHub Discussions enabled
+- English documentation (README, guides, changelog); Chinese available as `README.zh-CN.md`
 
-### Notes
+## [0.1.0] - 2026-12-18
 
-- 当前仅实测 Linux（WSL2）；Windows/macOS 支持在路线图中
-- JDK 17+；claude 冒烟需本机 claude CLI 已登录
+First public release. Core claim: **generated = verified** — one command to generate an MCP server, three commands to prove it works.
+
+### Added
+
+- **Three templates**:
+  - `spring-ai-stdio` (default): Spring Boot 3.5.16 + Spring AI 2.1.1, stdio transport
+  - `spring-ai-http`: Spring Boot 4.2.1 + Spring AI 2.1.1 webmvc, Streamable HTTP + built-in DNS-rebinding protection (LocalhostGuardFilter)
+  - `java-sdk-stdio`: pure official MCP Java SDK 2.2.1 (no Spring), single shaded jar
+- **`jmcpforge new`**: `--transport stdio|http`, direct `--template` selection, `--dry-run` preview, structured errors
+- **`jmcpforge verify`**: three acceptance layers
+  - Protocol smoke: initialize → tools/list → tools/call (deterministic assertions + Chinese round-trip)
+  - stdio-specific: stdout purity assertion
+  - http-specific: official `@modelcontextprotocol/conformance` suite + capability baseline (`conformance/expected-failures.yml`)
+  - Real client: `--clients claude` (claude headless, stdio/http, `--claude-model` passthrough)
+- **`jmcpforge upgrade`**: three-state classification (unchanged/added/modified-by-you), user edits kept by default, `--take-template` explicit override, report on disk
+- Generated-project metadata `.jmcpforge/metadata.json` (verify routing and upgrades)
+- TTFC measured at 7 seconds (target ≤5 minutes)

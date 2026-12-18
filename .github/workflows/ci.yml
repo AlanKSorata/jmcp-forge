@@ -7,54 +7,95 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        jdk: ['17', '21']
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     steps:
-      # ✱I4：SHA-256 仓库下按 commit SHA fetch 会 "couldn't find remote ref"，
-      # 改按 ref 名抓取（push→main / tag→tag 名）绕开
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.jdk }}
+          cache: maven
+      - run: mvn -B clean verify
 
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      - name: Scaffold tests
-        run: mvn -B clean verify
-
+      - run: mvn -B clean package -DskipTests
       - name: E2E spring-ai-stdio
         run: |
           java -jar target/jmcpforge.jar new e2e-stdio --pkg com.e2e.stdio
           (cd e2e-stdio && mvn -B verify)
           java -jar target/jmcpforge.jar verify e2e-stdio
-
       - name: E2E spring-ai-http
         run: |
           java -jar target/jmcpforge.jar new e2e-http --pkg com.e2e.http --transport http
           (cd e2e-http && mvn -B verify)
           java -jar target/jmcpforge.jar verify e2e-http --conformance
-
       - name: E2E java-sdk-stdio
         run: |
           java -jar target/jmcpforge.jar new e2e-sdk --template java-sdk-stdio --pkg com.e2e.sdk
           (cd e2e-sdk && mvn -B verify)
           java -jar target/jmcpforge.jar verify e2e-sdk
-
       - name: E2E upgrade drill
         run: |
           java -jar target/jmcpforge.jar new up-demo --pkg com.e2e.up
-          echo "# 用户标题" > up-demo/README.md
+          echo "# user heading" > up-demo/README.md
           java -jar target/jmcpforge.jar upgrade up-demo --apply
-          grep -q "用户标题" up-demo/README.md
+          grep -q "user heading" up-demo/README.md
           test -f up-demo/.jmcpforge/upgrade-report.md
           java -jar target/jmcpforge.jar upgrade up-demo --apply --take-template
-          ! grep -q "用户标题" up-demo/README.md
+          ! grep -q "user heading" up-demo/README.md
           echo "upgrade drill OK"
+
+  e2e-platform:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: mvn -B clean verify
+      - name: E2E stdio subset (platform)
+        run: |
+          java -jar target/jmcpforge.jar new e2e-plat --pkg com.e2e.plat
+          (cd e2e-plat && mvn -B verify)
+          java -jar target/jmcpforge.jar verify e2e-plat

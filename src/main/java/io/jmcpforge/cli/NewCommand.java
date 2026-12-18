@@ -15,6 +15,7 @@ import picocli.CommandLine.Spec;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.regex.Pattern;
@@ -48,7 +49,7 @@ public class NewCommand implements Callable<Integer> {
 
     static final String DEFAULT_JAVA_VERSION = "17";
     static final String DEFAULT_GENERATED_VERSION = "0.0.1-SNAPSHOT";
-    static final String JMCPFORGE_VERSION = "0.1.0";
+    static final String JMCPFORGE_VERSION = "0.2.0";
 
     private static final ObjectMapper METADATA_MAPPER = new ObjectMapper();
 
@@ -61,6 +62,10 @@ public class NewCommand implements Callable<Integer> {
 
     @Option(names = "--pkg", description = "基础包名（≥2 段），默认 io.jmcpforge.<name>")
     private String pkg;
+
+    @Option(names = "--jdk", defaultValue = "17",
+            description = "生成物目标 Java 版本：17（默认）| 21。构建生成物需要本机 JDK ≥ 目标")
+    private String jdk;
 
     @Option(names = "--template", description = "直接指定模板 id（覆盖 --transport 的映射）")
     private String template;
@@ -93,6 +98,15 @@ public class NewCommand implements Callable<Integer> {
             throw new ParameterException(spec.commandLine(),
                     "包名不合法：" + basePkg + "（示例：com.example.weather）");
         }
+        if (!List.of("17", "21").contains(jdk)) {
+            throw new ParameterException(spec.commandLine(),
+                    "jdk 不支持：" + jdk + "（可选 17 | 21）");
+        }
+        if (Runtime.version().feature() < Integer.parseInt(jdk)) {
+            System.err.println("[警告] 本机 JDK " + System.getProperty("java.version")
+                    + " 低于目标版本 " + jdk + "：生成可继续，但构建生成物需要 JDK " + jdk + "+。");
+            System.err.println("       提示：sdk install java 21.0.x-tem && sdk default java 21.0.x-tem");
+        }
         String templateId = resolveTemplateId();
 
         Path parent = (parentDir != null ? parentDir : Path.of("")).toAbsolutePath().normalize();
@@ -117,7 +131,7 @@ public class NewCommand implements Callable<Integer> {
         TemplateProfile profile = profileOf(templateId);
         ProjectModel model = new ProjectModel(
                 name, basePkg, templateId,
-                DEFAULT_JAVA_VERSION, profile.springBootVersion(),
+                jdk, profile.springBootVersion(),
                 profile.springAiVersion(), profile.mcpSdkVersion(), DEFAULT_GENERATED_VERSION);
 
         System.out.println((dryRun ? "[预览] 将生成 " : "[生成] ") + target

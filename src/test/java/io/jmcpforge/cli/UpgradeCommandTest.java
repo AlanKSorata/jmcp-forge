@@ -74,14 +74,15 @@ class UpgradeCommandTest {
         execute("new", "demo", "--dir", tmp.toString());
         Path project = tmp.resolve("demo");
         Path metadata = project.resolve(".jmcpforge/metadata.json");
-        // 模拟旧版本生成物
-        String old = Files.readString(metadata).replace("\"jmcpforgeVersion\" : \"0.1.0\"",
-                "\"jmcpforgeVersion\" : \"0.0.9\"");
-        Files.writeString(metadata, old);
+        // 模拟旧版本生成物（与 NewCommand.JMCPFORGE_VERSION 无关的任意旧值）
+        String aged = Files.readString(metadata)
+                .replaceAll("\"jmcpforgeVersion\" : \"[^\"]+\"", "\"jmcpforgeVersion\" : \"0.0.9\"");
+        Files.writeString(metadata, aged);
 
         assertEquals(0, execute("upgrade", project.toString(), "--apply"));
         String updated = Files.readString(metadata);
-        assertTrue(updated.contains("\"0.1.0\""), "apply 后 metadata 应回到当前版本");
+        assertTrue(updated.contains("\"" + NewCommand.JMCPFORGE_VERSION + "\""),
+                "apply 后 metadata 应回到当前版本 " + NewCommand.JMCPFORGE_VERSION);
     }
 
     @Test

@@ -101,6 +101,26 @@ class NewCommandTest {
     }
 
     @Test
+    void generatesWithJdk21Target() throws Exception {
+        int code = execute("new", "jdk21-app", "--pkg", "com.example.j21",
+                "--jdk", "21", "--dir", tmp.toString());
+        assertEquals(0, code, "本机 JDK 低于目标时也应允许生成（仅警告）");
+
+        Path project = tmp.resolve("jdk21-app");
+        String pom = Files.readString(project.resolve("pom.xml"));
+        assertTrue(pom.contains("<java.version>21</java.version>"), "jdk 选项应传导到 pom");
+
+        JsonNode meta = MAPPER.readTree(project.resolve(".jmcpforge/metadata.json").toFile());
+        assertEquals("21", meta.path("javaVersion").asText());
+    }
+
+    @Test
+    void rejectsUnknownJdk() {
+        int code = execute("new", "demo", "--jdk", "25", "--dir", tmp.toString());
+        assertEquals(2, code, "未知 jdk 值应触发 picocli 参数异常（exit=2）");
+    }
+
+    @Test
     void rejectsUnknownTransport() {
         int code = execute("new", "demo", "--transport", "grpc", "--dir", tmp.toString());
         assertEquals(2, code, "未知 transport 应触发 picocli 参数异常（exit=2）");
