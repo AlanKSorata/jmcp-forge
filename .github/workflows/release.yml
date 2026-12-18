@@ -28,7 +28,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
+          # pom finalName=jmcpforge，资产名按安装脚本约定复制为版本化文件
+          cp target/jmcpforge.jar "target/jmcp-forge-cli-${TAG#v}.jar"
           gh release create "$TAG" \
             --title "jmcp-forge $TAG" \
             --generate-notes \
-            target/jmcp-forge-cli-${TAG#v}.jar
+            "target/jmcp-forge-cli-${TAG#v}.jar"
