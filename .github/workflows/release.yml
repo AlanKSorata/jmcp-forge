@@ -1,0 +1,33 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      # ✱I4：同 ci.yml——SHA-256 仓库按 SHA fetch 不被支持，按 tag 名抓取
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build shade jar
+        run: mvn -B clean package -DskipTests
+      - name: Create GitHub Release and upload jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          gh release create "$TAG" \
+            --title "jmcp-forge $TAG" \
+            --generate-notes \
+            target/jmcp-forge-cli-${TAG#v}.jar

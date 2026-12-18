@@ -1,0 +1,12 @@
+{
+  "jmcpforgeVersion" : "0.1.0",
+  "template" : "spring-ai-http",
+  "transport" : "http",
+  "projectName" : "blog-mcp",
+  "packageName" : "com.example.blog",
+  "mainClass" : "com.example.blog.Application",
+  "javaVersion" : "17",
+  "springBootVersion" : "4.2.1",
+  "springAiVersion" : "2.1.1",
+  "generatedVersion" : "0.0.1-SNAPSHOT"
+}

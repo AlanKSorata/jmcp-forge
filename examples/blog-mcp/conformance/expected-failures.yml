@@ -1,0 +1,29 @@
+# 官方 conformance 基线（@modelcontextprotocol/conformance）
+# 哲学：模板"实现面"必须保持通过（initialize/ping/logging/tools-list/tools-call 文本/SSE 流/DNS-rebinding 防护）；
+#       未实现的能力面在这里显式声明，而不是静默缺项。✱调整点：模板补齐能力后同步删除对应行。
+# 注意：dns-rebinding-protection 是安全项，禁止加入本基线（模板内置 LocalhostGuardFilter 真修）。
+# fixtures 说明：tools-call-{image,audio,mixed-content,error,with-logging,with-progress,sampling,embedded-resource,elicitation}
+# 等场景要求 server 实现套件参考 fixture 的同名工具，业务模板不内置。
+server:
+  - completion-complete
+  - elicitation-sep1034-defaults
+  - elicitation-sep1330-enums
+  - prompts-get-embedded-resource
+  - prompts-get-simple
+  - prompts-get-with-args
+  - prompts-get-with-image
+  - resources-read-binary
+  - resources-read-text
+  - resources-subscribe
+  - resources-templates-read
+  - resources-unsubscribe
+  - tools-call-audio
+  - tools-call-elicitation
+  - tools-call-embedded-resource
+  - tools-call-error
+  - tools-call-image
+  - tools-call-mixed-content
+  - tools-call-sampling
+  - tools-call-simple-text
+  - tools-call-with-logging
+  - tools-call-with-progress

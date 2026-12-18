@@ -1,0 +1,12 @@
+{
+  "jmcpforgeVersion" : "0.1.0",
+  "template" : "spring-ai-stdio",
+  "transport" : "stdio",
+  "projectName" : "weather-server",
+  "packageName" : "com.example.weather",
+  "mainClass" : "com.example.weather.Application",
+  "javaVersion" : "17",
+  "springBootVersion" : "3.5.16",
+  "springAiVersion" : "2.1.1",
+  "generatedVersion" : "0.0.1-SNAPSHOT"
+}

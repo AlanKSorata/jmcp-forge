@@ -1,0 +1,12 @@
+target/
+dependency-reduced-pom.xml
+*.iml
+.idea/
+.vscode/
+docs/
+placehold.sh
+examples/*/target/
+examples/*/.mvn/
+examples/*/mvnw
+examples/*/mvnw.cmd
+*.log

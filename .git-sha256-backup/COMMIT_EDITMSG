@@ -1,0 +1,5 @@
+fix(ci): SHA-256 仓库下 checkout 改按 ref 名抓取
+
+actions/checkout 默认按 commit SHA fetch，SHA-256 对象格式的仓库
+不支持该方式（couldn't find remote ref <sha256>），改用 github.ref_name
+（push→分支名 / tag→标签名）绕开

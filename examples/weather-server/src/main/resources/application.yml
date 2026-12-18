@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: weather-server
+  main:
+    banner-mode: off
+  ai:
+    mcp:
+      server:
+        stdio: true
+        name: weather-server
+        version: 0.0.1
+logging:
+  threshold:
+    console: off

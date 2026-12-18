@@ -1,0 +1,11 @@
+# 模板清单：每行一个，相对路径支持 {{packagePath}} 变量；.mustache 结尾的做内容渲染，其余原样复制
+pom.xml.mustache
+.gitignore.mustache
+README.md.mustache
+conformance/expected-failures.yml
+src/main/java/{{packagePath}}/Application.java.mustache
+src/main/java/{{packagePath}}/config/LocalhostGuardFilter.java.mustache
+src/main/java/{{packagePath}}/tools/ExampleTools.java.mustache
+src/main/resources/application.yml.mustache
+src/test/java/{{packagePath}}/tools/ExampleToolsTest.java.mustache
+src/test/java/{{packagePath}}/ApplicationTests.java.mustache

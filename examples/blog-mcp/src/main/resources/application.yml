@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: blog-mcp
+  ai:
+    mcp:
+      server:
+        protocol: STREAMABLE
+        name: blog-mcp
+        version: 0.0.1
+        # DNS-rebinding 防护（安全项，不做基线豁免）：仅放行本地来源，浏览器 Origin 白名单
+        allowed-origins: "http://localhost:*,http://127.0.0.1:*"
+
+server:
+  port: 8080

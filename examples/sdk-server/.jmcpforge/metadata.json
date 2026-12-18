@@ -1,0 +1,13 @@
+{
+  "jmcpforgeVersion" : "0.1.0",
+  "template" : "java-sdk-stdio",
+  "transport" : "stdio",
+  "projectName" : "sdk-server",
+  "packageName" : "com.example.sdk",
+  "mainClass" : "com.example.sdk.Application",
+  "javaVersion" : "17",
+  "springBootVersion" : "",
+  "springAiVersion" : "",
+  "mcpSdkVersion" : "2.2.1",
+  "generatedVersion" : "0.0.1-SNAPSHOT"
+}
