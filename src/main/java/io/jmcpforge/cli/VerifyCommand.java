@@ -82,10 +82,21 @@ public class VerifyCommand implements Callable<Integer> {
         if (!skipBuild) {
             System.out.println("[1/3] mvn verify …");
             try {
-                Process mvn = new ProcessBuilder("mvn", "-q", "verify")
-                        .directory(dir.toFile())
-                        .inheritIO()
-                        .start();
+                // ✱K2 实测：Windows 下 mvn 是 mvn.cmd，ProcessBuilder 无法解析（CreateProcess
+                // 只自动补 .exe），须经 cmd.exe /c 走 PATHEXT；unix 直接执行
+                boolean windows = System.getProperty("os.name", "").toLowerCase().contains("win");
+                Process mvn;
+                if (windows) {
+                    mvn = new ProcessBuilder("cmd.exe", "/c", "mvn", "-q", "verify")
+                            .directory(dir.toFile())
+                            .inheritIO()
+                            .start();
+                } else {
+                    mvn = new ProcessBuilder("mvn", "-q", "verify")
+                            .directory(dir.toFile())
+                            .inheritIO()
+                            .start();
+                }
                 if (!mvn.waitFor(5, TimeUnit.MINUTES)) {
                     mvn.destroyForcibly();
                     System.err.println("[错误] mvn verify 超时（5 分钟）。");
