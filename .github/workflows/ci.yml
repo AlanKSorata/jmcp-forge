@@ -93,6 +93,12 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+      # ✱K2: windows runners ship JDK but no Maven; macOS/ubuntu preinstall it
+      - name: Install Maven (Windows runner)
+        if: matrix.os == 'windows-latest'
+        uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: 3.9.9
       - run: mvn -B clean verify
       - name: E2E stdio subset (platform)
         run: |
